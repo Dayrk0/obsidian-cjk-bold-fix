@@ -2,11 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A5%200.15.0-7C3AED)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-1.0.0-green)](./manifest.json)
+[![Version](https://img.shields.io/badge/version-1.1.0-green)](./manifest.json)
 
 一个 [Obsidian](https://obsidian.md) 插件，修复**实时编辑模式**（Live Preview）下，**中日韩标点符号作为加粗边界**时，边界之外的文字被误判为加粗样式的问题。
 
-> 本仓库 fork 自 [ebibibi/obsidian-cjk-bold-fix](https://github.com/ebibibi/obsidian-cjk-bold-fix)（MIT），由 **Dayrk** 维护与改造。
+> 本仓库 fork 自 [ebibibi/obsidian-cjk-bold-fix](https://github.com/ebibibi/obsidian-cjk-bold-fix)（MIT），由 **Dayrk** / **DS V4.1 flash 1214** 维护与改造。
 
 ---
 
@@ -64,11 +64,13 @@ span.cm-strong {
 
 ### 改进二：定界符 `**` 的显示修正
 
-![改进二：定界符显示恢复正常](./docs/images/fix-2-marker.png)
+![改进二：定界符随光标行显隐](./docs/images/fix-2-marker.png)
 
 **现象**：修好颜色之后，实时渲染里那个多出来的 `**` 显示不正常——它被留在了正文中间，而按 Markdown 语义此时该不该显示，取决于光标位置。
 
 **本版做法**：把定界符纳入同一套外观还原逻辑，并按行判断光标位置——**光标不在该行时隐藏定界符**（与原生行为一致），**光标在该行时保留**，方便继续编辑。
+
+上图演示的正是这个行为：光标停在第一行时，该行的 `**` 完整显示出来；其余三行光标不在，定界符保持隐藏。
 
 > 代码级细节见 [docs/technical-details.md](./docs/technical-details.md#改进二定界符的显示修正)。
 
