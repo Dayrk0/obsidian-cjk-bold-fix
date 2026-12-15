@@ -1,0 +1,10 @@
+{
+	"id": "dayrk-cjkbold",
+	"name": "Dayrk-CJKBold",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "修复实时编辑模式下中日韩（CJK）文字与中文标点旁的加粗、斜体渲染失效问题。",
+	"author": "Dayrk",
+	"authorUrl": "https://github.com/Dayrk0",
+	"isDesktopOnly": false
+}

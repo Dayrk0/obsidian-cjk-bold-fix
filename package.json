@@ -1,0 +1,33 @@
+{
+	"name": "dayrk-cjkbold",
+	"version": "1.0.0",
+	"description": "修复实时编辑模式下中日韩（CJK）文字加粗与斜体渲染失效的问题",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+	},
+	"keywords": [
+		"obsidian",
+		"cjk",
+		"markdown",
+		"live-preview"
+	],
+	"author": "Dayrk",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git@github.com:Dayrk0/obsidian-cjk-bold-fix.git"
+	},
+	"devDependencies": {
+		"@codemirror/language": "^6.12.1",
+		"@codemirror/state": "^6.5.4",
+		"@codemirror/view": "^6.39.15",
+		"@lezer/common": "^1.5.1",
+		"@types/node": "^16.11.6",
+		"esbuild": "0.25.5",
+		"obsidian": "latest",
+		"tslib": "2.4.0",
+		"typescript": "^5.8.3"
+	}
+}
