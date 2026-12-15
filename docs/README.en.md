@@ -8,20 +8,61 @@ An [Obsidian](https://obsidian.md) plugin that fixes **Live Preview** rendering 
 
 > Forked from [ebibibi/obsidian-cjk-bold-fix](https://github.com/ebibibi/obsidian-cjk-bold-fix) (MIT), maintained by **Dayrk** / **DS V4.1 flash 1214**.
 
+<p align="center">
+  <a href="#installation">Installation</a><br><br>
+  <a href="#effect">Effect</a><br><br>
+  <a href="#known-unresolved-issues">Known Unresolved Issues</a><br><br>
+  <a href="#documentation">Documentation</a>
+</p>
+
 ---
 
-## Demo
+## Installation
 
-![Overview](../docs/images/overview.png)
+### Manual installation
 
-Four lines, four typical cases:
+1. Clone this repository and install dependencies:
 
-1. `阿**萨的”**奥赛德即可` — a closing quote inside the delimiters, a CJK ideograph outside: the bold **should cover only**「萨的”」but bleeds into「奥赛德即可」
-2. `他说**“你好”**然后走了` — opening quote inside, a CJK ideograph after the closing delimiter: same overflow
-3. `**测试。**后面还有字` — a full-width period hugging the delimiter: most obvious
-4. `这是**重要的**文本` — **ordinary CJK bold**, which needs no plugin at all; included as a control
+   ```bash
+   npm install --legacy-peer-deps --ignore-scripts
+   ```
 
-This release fixes three things: **no color residue outside the boundary**, **correct `**` marker visibility**, and **code blocks / inline code no longer treated as emphasis**.
+2. Build the plugin:
+
+   ```bash
+   npm run build
+   ```
+
+3. Create the plugin directory in your vault and copy the files into it:
+
+   ```text
+   <your-vault>/.obsidian/plugins/dayrk-cjkbold/
+   ├── main.js
+   └── manifest.json
+   ```
+
+4. Restart Obsidian, open **Settings → Community plugins**, and enable **Dayrk-CJKBold**.
+
+> A restart is required for a newly added plugin to appear — Obsidian reads the plugin manifest at startup. Enable only this plugin's own toggle; **do not** use "Reload plugins", which reloads all of your other plugins too.
+
+You can also download `main.js` and `manifest.json` from [Releases](https://github.com/Dayrk0/obsidian-cjk-bold-fix/releases) and skip the build steps.
+
+---
+
+## Effect
+
+![CJK Bold demo: fixed punctuation-boundary bold and code regions](./images/overview.png)
+
+From top to bottom, the demo note in the screenshot shows:
+
+1. `什么**“什么是什么”**什么` — with quotes as the bold boundary, bold **covers only**「什么是什么」inside the quotes; both「什么」outside stay normal body text. The cursor is on this line, so the leading `**` is visible; the other bold lines keep their markers hidden
+2. `他说“你好”` — 「你好」inside the quotes keeps the bold color, while「他说」outside stays normal
+3. `这是测试，后面的文字。` — bold stops at「测试，」; 「后面的文字。」no longer picks up the bold color
+4. `这是重要的文本` — **ordinary CJK bold**, which needs no plugin at all; included as a control, with only「重要的」in bold
+5. The `**这段不该加粗**` inside the code block — keeps ordinary code styling; the asterisks are shown literally and are not bolded
+6. The `**不该加粗**` in inline code — keeps only the orange inline-code styling; the asterisks are shown literally and no longer treated as bold syntax
+
+V1.1 fixes three things: **no color residue outside the boundary**, **correct `**` marker visibility**, and **code blocks / inline code no longer treated as bold**. For details and screenshots, see [V1.1 Improvements](./improvements.md).
 
 ---
 
@@ -39,64 +80,17 @@ Reading View uses Obsidian's own rendering pipeline and is **not affected**; the
 
 ---
 
-## What This Release Changes
-
-### Fix 1 — Overriding color and font together
-
-![Fix 1: no color residue](./images/fix-1-color.png)
-
-**Symptom**: after installing the plugin, text outside the boundary was no longer bold — but **the theme's bold color remained**, so it still looked bold.
-
-**Cause**: a theme's "bold appearance" is a *set* of properties, not just weight. In Blue Topaz:
-
-```css
-span.cm-strong {
-  color: var(--accent-strong) !important;
-  font-family: var(--font-family-strong) !important;
-}
-```
-
-Upstream only overrode `font-weight`; color and font survived because of `!important`.
-
-**Fix**: the override now restores the **complete body appearance** — `font-weight`, `font-style`, `color`, `-webkit-text-fill-color`, `font-family` — while regions the plugin bolds itself are aligned to the theme's bold variables, so both sides match Reading View.
-
-> Code-level detail: [technical-details.md](./technical-details.md#改进一颜色与字体一并覆盖).
-
-### Fix 2 — Marker (`**`) visibility
-
-![Fix 2: markers follow the cursor line](./images/fix-2-marker.png)
-
-**Symptom**: after fixing color, the leftover `**` was displayed incorrectly — whether it should be visible depends on cursor position.
-
-**Fix**: markers are folded into the same appearance-restoration logic and evaluated per line — **hidden when the cursor is on another line** (matching native behavior), **kept when the cursor is on that line** for editing.
-
-The screenshot above shows exactly this: with the cursor on the first line, that line's `**` is fully visible; the other three lines keep their markers hidden.
-
-> Code-level detail: [technical-details.md](./technical-details.md#改进二定界符的显示修正).
-
-### Fix 3 — Code blocks and inline code excluded
-
-![Fix 3: asterisks inside code are untouched](./images/fix-3-code.png)
-
-**Symptom**: the plugin scanned line-by-line without context, so `**not bold**` inside ` ``` ` fences and `` ` `` inline code was treated as emphasis and bolded.
-
-**Fix**: `code` / `math` / `frontmatter` / `comment` / `url` nodes are collected from the syntax tree as **excluded ranges**; any match falling inside is skipped. Asterisks in code stay literal.
-
-> Code-level detail: [technical-details.md](./technical-details.md#改进三代码与公式区域的排除).
-
----
-
 ## Known Unresolved Issues
 
-Two issues are confirmed and **not fixed in this release**:
+Two issues are confirmed and **not fixed in this release**; they are planned for a later version:
 
 **Issue 1 — Mismatched delimiter colors at a punctuation boundary**
 
-When punctuation is the boundary, the left `**` renders white while the right `**` keeps the bold color. Ordinary bold, without a punctuation boundary, has matching colors on both sides.
+When punctuation is the boundary, the left `**` renders white while the right `**` keeps the bold color. Ordinary bold, without a punctuation boundary, has matching colors on both sides. This is a minor visual inconsistency.
 
 **Issue 2 — Ctrl+B behaves incorrectly**
 
-Pressing <kbd>Ctrl</kbd>+<kbd>B</kbd> outside a punctuation-boundary bold span **cancels the existing bold** instead of creating a new one. This indicates the range detection has not yet been reconciled with Obsidian's native bold command.
+Pressing <kbd>Ctrl</kbd>+<kbd>B</kbd> outside a punctuation-boundary bold span **cancels the existing bold** instead of creating a new one. This indicates that the range detection has not yet been reconciled with Obsidian's native bold command.
 
 ---
 
@@ -105,38 +99,8 @@ Pressing <kbd>Ctrl</kbd>+<kbd>B</kbd> outside a punctuation-boundary bold span *
 | Item | Support |
 |---|---|
 | Syntax | `**bold**`, `*italic*`, `***bold italic***` |
-| Languages | Chinese (Simplified / Traditional), Japanese, Korean |
+| Languages | Chinese (Simplified / Traditional), Japanese (kana + kanji), Korean (Hangul) |
 | Mode | Live Preview only; Reading View is already correct |
-
----
-
-## Installation
-
-### Manual
-
-1. Clone and install dependencies:
-
-   ```bash
-   npm install --legacy-peer-deps --ignore-scripts
-   ```
-
-2. Build:
-
-   ```bash
-   npm run build
-   ```
-
-3. Copy into your vault:
-
-   ```text
-   <your-vault>/.obsidian/plugins/dayrk-cjkbold/
-   ├── main.js
-   └── manifest.json
-   ```
-
-4. Restart Obsidian, open **Settings → Community plugins**, and enable **Dayrk-CJKBold**.
-
-> A restart is required for a newly added plugin to appear — Obsidian reads the plugin manifest at startup. Enable only this plugin's own toggle; **do not** use "Reload plugins", which reloads all of your other plugins too.
 
 ---
 
@@ -146,7 +110,7 @@ Pressing <kbd>Ctrl</kbd>+<kbd>B</kbd> outside a punctuation-boundary bold span *
 - Line-based scanning: multi-line `**a<br>b**` is not handled
 - Styling relies on `!important`; a theme with stronger rules may override it
 - Cursor detection reads the primary selection only; additional cursors do not expand markers
-- Scoped to CJK punctuation scenarios; ordinary bold is left to Obsidian's native renderer
+- Scoped to CJK punctuation scenarios; ordinary CJK and English bold are left to Obsidian's native renderer
 
 ---
 
@@ -172,6 +136,7 @@ The build artifact `main.js` is generated by esbuild and listed in `.gitignore`.
 
 | Document | Contents |
 |---|---|
+| [V1.1 Improvements](./improvements.md) | Phenomena, screenshots, and a one-line rationale for the three improvements in V1.1 |
 | [Technical details](./technical-details.md) | Four-phase pipeline, range math, decoration classes, CSS specificity, performance |
 | [Root cause](./root-cause-cjk-punctuation.md) | CommonMark flanking rules, why CJK punctuation fails to close, view differences |
 | [中文 README](../README.md) | Chinese version |
@@ -183,3 +148,5 @@ The build artifact `main.js` is generated by esbuild and listed in `.gitignore`.
 Licensed under [MIT](../LICENSE).
 
 Original copyright **ebibibi** ([obsidian-cjk-bold-fix](https://github.com/ebibibi/obsidian-cjk-bold-fix)). This fork's color/font override, code-region exclusion, performance work, and documentation by **Dayrk**.
+
+*This repository is for personal use only; improved and developed with DeepSeek V4.1 flash.*

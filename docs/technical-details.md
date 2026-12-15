@@ -394,7 +394,7 @@ span.cm-strong { color: var(--accent-strong) !important; }
 - **按行处理**：跨行的 `**a<换行>b**` 不覆盖
 - **主选区**：光标判定只读 `selection.main.head`，多光标副选区不展开定界符
 
-以上部分已列入 [README 的「尚未解决的问题」](../README.md#尚未解决的问题)。
+以上部分已列入 [README 的「已知限制」](../README.md#已知限制)。
 
 ---
 
