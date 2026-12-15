@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#安装">安装</a><br><br>
   <a href="#效果">效果</a><br><br>
-  <a href="#未解决的渲染问题">尚未解决的问题</a><br><br>
+  <a href="#尚未解决的问题">尚未解决的问题</a><br><br>
   <a href="#文档">文档</a>
 </p>
 
